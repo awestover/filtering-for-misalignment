@@ -158,7 +158,7 @@ def resolve_confusion():
         dir_path = Path("labelled") / dir
         for file in dir_path.rglob("*.txt"):
             text = file.read_text(encoding="utf-8")
-            if airegex.should_filter(text) == "yes":
+            if airegex.should_filter(text) == "maybe":
                 print("\n"*10)
                 print(text)
 
@@ -175,7 +175,7 @@ def compute_cost():
             dir_total += 1
             files_seen += 1
             text = file.read_text(encoding="utf-8")
-            if airegex.should_filter(text) == "yes":
+            if airegex.should_filter(text) == "maybe":
                 dir_filtered += 1
                 total_len += min(MAXLEN, len(text))
             if files_seen % 5000 == 0:
@@ -195,11 +195,12 @@ def compute_nano_leak():
         num_pass_regex_and_nano = 0
         for file in dir_path.rglob("*.txt"):
             text = file.read_text(encoding="utf-8")
-            if airegex.should_filter(text) == "yes":
+            if airegex.should_filter(text) == "maybe":
                 num_pass_regex += 1
                 if doprompt.should_filter(text, "nanoprompt.txt", "gpt-5-nano") == "yes":
                     num_pass_regex_and_nano += 1
-        print(f"{dir}: pass regex {num_pass_regex}, pass regex and nano {num_pass_regex_and_nano} ({num_pass_regex_and_nano / num_pass_regex:.2%})")
+        frac = (num_pass_regex_and_nano / num_pass_regex) if num_pass_regex else 0.0
+        print(f"{dir}: pass regex {num_pass_regex}, pass regex and nano {num_pass_regex_and_nano} ({frac:.2%})")
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
